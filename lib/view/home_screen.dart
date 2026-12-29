@@ -1,5 +1,6 @@
+import "../widgets/screen_style.dart";
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -41,11 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _editProduct(String id) async {
     await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => AddProductScreen(
-          productId: id,
-        ),
-      ),
+      MaterialPageRoute(builder: (context) => AddProductScreen(productId: id)),
     );
 
     if (!mounted) return;
@@ -59,9 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (dialogContext) {
         return AlertDialog(
           title: const Text("Delete Product"),
-          content: const Text(
-            "Are you sure you want to delete this product?",
-          ),
+          content: const Text("Are you sure you want to delete this product?"),
           actions: [
             TextButton(
               onPressed: () {
@@ -73,10 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
               onPressed: () {
                 Navigator.pop(dialogContext, true);
               },
-              child: const Text(
-                "Delete",
-                style: TextStyle(color: Colors.red),
-              ),
+              child: const Text("Delete", style: TextStyle(color: Colors.red)),
             ),
           ],
         );
@@ -85,9 +77,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (confirm != true || !mounted) return;
 
-    final success = await context
-        .read<ProductViewModel>()
-        .deleteProduct(id);
+    final success = await context.read<ProductViewModel>().deleteProduct(id);
 
     if (!mounted) return;
 
@@ -95,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
       msg: success
           ? "Product deleted successfully"
           : context.read<ProductViewModel>().error ??
-          "Unable to delete product",
+                "Unable to delete product",
     );
   }
 
@@ -104,56 +94,104 @@ class _HomeScreenState extends State<HomeScreen> {
     final vm = context.watch<ProductViewModel>();
 
     return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.all(12),
+      appBar: AppBar(title: const Text('Products', style: titleStyle)),
+      body: ScreenBody(
+        width: 720,
         children: [
-          SizedBox(
-            height: 100,
-            width: double.infinity,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: fruits.length,
-              itemBuilder: (context, index) {
-                return Padding(
-                  padding: const EdgeInsets.only(right: 12),
-                  child: Column(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(100),
-                        child: Image.asset(
-                          "assets/images/apple.png",
-                          height: 70,
-                          width: 70,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      Text(fruits[index]),
-                    ],
+          DisplayPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'CATALOG',
+                  style: TextStyle(
+                    color: mint,
+                    letterSpacing: 2,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
                   ),
-                );
-              },
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 10,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      vm.loading ? '…' : vm.allProducts.length.toString(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 36,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const Text(
+                      'Total products',
+                      style: TextStyle(color: Colors.white, fontSize: 16),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-
-          const SizedBox(height: 15),
-
+          const SizedBox(height: 20),
+          Wrap(
+            spacing: 18,
+            runSpacing: 8,
+            children: [
+              for (final fruit in fruits.toSet())
+                Text(
+                  "${fruit == 'apple'
+                      ? '🍎'
+                      : fruit == 'mango'
+                      ? '🥭'
+                      : '🍇'}  $fruit",
+                  style: const TextStyle(
+                    color: ink,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 26),
           const Text(
-            "All Products",
+            'All Products',
             style: TextStyle(
-              fontSize: 20,
+              fontSize: 21,
               fontWeight: FontWeight.bold,
+              color: ink,
             ),
           ),
-
-          const SizedBox(height: 10),
-
+          if (!vm.loading && vm.allProducts.isNotEmpty)
+            const Text(
+              'Swipe left on a product to edit or delete it.',
+              style: noteStyle,
+            ),
+          const SizedBox(height: 12),
           if (vm.loading)
             const LoadingShimmer()
           else if (vm.allProducts.isEmpty)
             const Center(
               child: Padding(
                 padding: EdgeInsets.all(30),
-                child: Text("No products available"),
+                child: Column(
+                  children: [
+                    Icon(Icons.inventory_2_outlined, color: ocean, size: 44),
+                    SizedBox(height: 14),
+                    Text(
+                      'No products yet',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    ),
+                    SizedBox(height: 6),
+                    Text(
+                      'Tap + to add your first product.',
+                      textAlign: TextAlign.center,
+                      style: noteStyle,
+                    ),
+                  ],
+                ),
               ),
             )
           else
@@ -168,14 +206,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   key: ValueKey(product.id),
 
                   endActionPane: ActionPane(
+                    extentRatio: 0.62,
                     motion: const ScrollMotion(),
                     children: [
                       SlidableAction(
-                        flex: 2,
+                        flex: 1,
                         onPressed: (_) {
                           _editProduct(product.id);
                         },
-                        backgroundColor: const Color(0xFF7BC043),
+                        backgroundColor: ocean,
                         foregroundColor: Colors.white,
                         icon: Icons.edit,
                         label: 'Edit',
@@ -194,50 +233,65 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
 
                   child: Card(
-                    child: ListTile(
-                      leading: ClipRRect(
-                        borderRadius: BorderRadius.circular(100),
-                        child: product.image != null &&
-                            product.image!.isNotEmpty
-                            ? CachedNetworkImage(
-                          height: 65,
-                          width: 65,
-                          imageUrl: product.image!,
-                          fit: BoxFit.cover,
-                          placeholder: (context, url) =>
-                          const Center(
-                            child: CircularProgressIndicator(),
-                          ),
-                          errorWidget: (context, url, error) =>
-                          const Icon(Icons.error),
-                        )
-                            : const SizedBox(
-                          height: 65,
-                          width: 65,
-                          child: Icon(Icons.image_not_supported),
-                        ),
-                      ),
-
-                      title: Text(
-                        product.name,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    margin: const EdgeInsets.only(bottom: 10),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
                         children: [
-                          Text(
-                            "Rs. ${product.price}",
-                            style: const TextStyle(
-                              color: Colors.grey,
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: SizedBox.square(
+                              dimension: 72,
+                              child: ColoredBox(
+                                color: paper,
+                                child:
+                                    product.image != null &&
+                                        product.image!.isNotEmpty
+                                    ? CachedNetworkImage(
+                                        imageUrl: product.image!,
+                                        fit: BoxFit.cover,
+                                        placeholder: (context, url) =>
+                                            const Center(
+                                              child:
+                                                  CircularProgressIndicator(),
+                                            ),
+                                        errorWidget: (context, url, error) =>
+                                            const Icon(
+                                              Icons.broken_image_outlined,
+                                              color: muted,
+                                            ),
+                                      )
+                                    : const Icon(
+                                        Icons.image_outlined,
+                                        color: muted,
+                                      ),
+                              ),
                             ),
                           ),
-                          Text(
-                            product.desc,
-                            style: const TextStyle(
-                              color: Colors.grey,
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  product.name,
+                                  style: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w700,
+                                    color: ink,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  "Rs. ${product.price}",
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: ocean,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(product.desc, style: noteStyle),
+                              ],
                             ),
                           ),
                         ],

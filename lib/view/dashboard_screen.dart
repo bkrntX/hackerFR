@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import "../widgets/screen_style.dart";
+import 'package:flutter/material.dart';
 import 'package:my_first_app/view/home_screen.dart';
 import 'package:my_first_app/view/add_product_screen.dart';
 import 'package:my_first_app/view/profile_screen_two.dart';
@@ -25,18 +26,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       floatingActionButton: FloatingActionButton(
+        tooltip: 'Add product',
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (context) => const AddProductScreen(),
-            ),
+            MaterialPageRoute(builder: (context) => const AddProductScreen()),
           );
         },
         child: const Icon(Icons.add),
       ),
 
       bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        backgroundColor: Colors.white,
+        selectedFontSize: 12,
+        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
         currentIndex: selectedIndex,
         onTap: (index) {
           setState(() {
@@ -44,25 +48,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
             controller.jumpToPage(index);
           });
         },
-        selectedItemColor: Colors.black,
-        unselectedItemColor: Colors.grey,
+        selectedItemColor: ocean,
+        unselectedItemColor: muted,
         showSelectedLabels: true,
         showUnselectedLabels: true,
         items: const [
           BottomNavigationBarItem(
-            icon: Icon(Icons.home),
+            icon: Icon(Icons.home_outlined),
+            activeIcon: Icon(Icons.home),
             label: "Home",
           ),
+          BottomNavigationBarItem(icon: Icon(Icons.search), label: "Search"),
           BottomNavigationBarItem(
-            icon: Icon(Icons.search),
-            label: "Search",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.notifications),
+            icon: Icon(Icons.notifications_outlined),
+            activeIcon: Icon(Icons.notifications),
             label: "Notification",
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person),
+            icon: Icon(Icons.person_outlined),
+            activeIcon: Icon(Icons.person),
             label: "Profile",
           ),
         ],
@@ -74,21 +78,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
         scrollDirection: Axis.horizontal,
         children: [
           const HomeScreen(),
-          Container(
-            height: 800,
-            width: double.infinity,
-            color: Colors.yellow,
-            child: const Center(
-              child: Text("1"),
-            ),
+          const ScreenBody(
+            children: [
+              Intro(
+                Icons.search,
+                'Search',
+                'Search is unavailable. You can browse all products in Home.',
+              ),
+            ],
           ),
-          Container(
-            height: 800,
-            width: double.infinity,
-            color: Colors.grey,
-            child: const Center(
-              child: Text("1"),
-            ),
+          const ScreenBody(
+            children: [
+              Intro(
+                Icons.notifications_none,
+                'Notifications',
+                'Notifications are unavailable in this version.',
+              ),
+            ],
           ),
           const ProfileScreenTwo(),
         ],

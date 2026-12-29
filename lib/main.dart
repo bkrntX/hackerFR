@@ -1,9 +1,11 @@
+import 'package:my_first_app/view/splash_screen.dart';
+
+import "widgets/screen_style.dart";
 
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:my_first_app/view/calculator_screen.dart';
 import 'package:provider/provider.dart';
-
 
 // Firebase configuration
 import 'firebase_options.dart';
@@ -23,13 +25,10 @@ import 'package:my_first_app/viewmodel/user_view_model.dart';
 import 'package:my_first_app/viewmodel/product_view_model.dart';
 import 'package:my_first_app/viewmodel/image_view_model.dart';
 
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   runApp(const MyApp());
 }
@@ -41,41 +40,31 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-
         // User Repository
-        Provider<UserRepo>(
-          create: (_) => UserRepoImpl(),
-        ),
+        Provider<UserRepo>(create: (_) => UserRepoImpl()),
 
         // User ViewModel
         ChangeNotifierProvider<UserViewModel>(
-          create: (context) => UserViewModel(
-            userRepo: context.read<UserRepo>(),
-          ),
+          create: (context) =>
+              UserViewModel(userRepo: context.read<UserRepo>()),
         ),
 
         // Product Repository
-        Provider<ProductRepo>(
-          create: (_) => ProductRepoImpl(),
-        ),
+        Provider<ProductRepo>(create: (_) => ProductRepoImpl()),
 
         // Product ViewModel
         ChangeNotifierProvider<ProductViewModel>(
-          create: (context) => ProductViewModel(
-            productRepo: context.read<ProductRepo>(),
-          ),
+          create: (context) =>
+              ProductViewModel(productRepo: context.read<ProductRepo>()),
         ),
 
         // Image Repository
-        Provider<ImageRepo>(
-          create: (_) => ImageRepoImpl(),
-        ),
+        Provider<ImageRepo>(create: (_) => ImageRepoImpl()),
 
         // Image ViewModel
         ChangeNotifierProvider<ImageViewModel>(
-          create: (context) => ImageViewModel(
-            imageRepo: context.read<ImageRepo>(),
-          ),
+          create: (context) =>
+              ImageViewModel(imageRepo: context.read<ImageRepo>()),
         ),
       ],
 
@@ -84,13 +73,9 @@ class MyApp extends StatelessWidget {
 
         title: 'Flutter Demo',
 
-        theme: ThemeData(
-          appBarTheme: AppBarThemeData(
-            backgroundColor: Colors.white,
-          ),
-        ),
+        theme: screenTheme(),
 
-        home: const CalculatorScreen(),
+        home: const SplashScreen(),
       ),
     );
   }

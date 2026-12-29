@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import "../widgets/screen_style.dart";
+import 'package:flutter/material.dart';
 
 class CardScreen extends StatefulWidget {
   const CardScreen({super.key});
@@ -11,37 +12,28 @@ class _CardScreenState extends State<CardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.green,
-      appBar: AppBar(backgroundColor: Colors.transparent),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text("Card", style: TextStyle(fontSize: 24, color: Colors.white)),
-            Text(
-              "Simple and easy to use app",
-              style: TextStyle(color: Colors.black),
-            ),
-            SizedBox(height: 50),
-            Row(
+      appBar: AppBar(title: const Text('Card')),
+      body: ScreenBody(
+        children: [
+          DisplayPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Card(
-                    child: Column(
-                      children: [
-                        // Image()
-                        // Text()
-                      ],
-                    ),
-                  ),
+                const Icon(Icons.layers_outlined, color: mint, size: 42),
+                const SizedBox(height: 32),
+                Text(
+                  'Hello, world',
+                  style: titleStyle.copyWith(color: Colors.white),
                 ),
-                Expanded(child: Card(child: Text("world"))),
+                const SizedBox(height: 6),
+                const Text(
+                  'Simple and easy to use',
+                  style: TextStyle(color: mint, fontSize: 16),
+                ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

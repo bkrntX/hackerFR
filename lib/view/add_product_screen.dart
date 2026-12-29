@@ -1,8 +1,9 @@
+import "../widgets/screen_style.dart";
 
 import 'dart:io';
 
 import 'package:image_picker/image_picker.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
@@ -38,9 +39,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
       final imageVm = context.read<ImageViewModel>();
 
       if (isEditing) {
-        await context
-            .read<ProductViewModel>()
-            .getProductById(widget.productId!);
+        await context.read<ProductViewModel>().getProductById(
+          widget.productId!,
+        );
 
         if (!mounted) return;
 
@@ -68,9 +69,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   }
 
   Future<void> _pickImage() async {
-    final picked = await picker.pickImage(
-      source: ImageSource.gallery,
-    );
+    final picked = await picker.pickImage(source: ImageSource.gallery);
 
     if (picked == null) return;
 
@@ -91,20 +90,14 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
   Widget _buildImagePreview(ImageViewModel imageVm) {
     if (imageVm.loading) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (_pickedImage != null) {
-      return Image.file(
-        _pickedImage!,
-        fit: BoxFit.cover,
-      );
+      return Image.file(_pickedImage!, fit: BoxFit.cover);
     }
 
-    if (imageVm.imageUrl != null &&
-        imageVm.imageUrl!.isNotEmpty) {
+    if (imageVm.imageUrl != null && imageVm.imageUrl!.isNotEmpty) {
       return Image.network(
         imageVm.imageUrl!,
         fit: BoxFit.cover,
@@ -114,9 +107,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
       );
     }
 
-    return Image.asset(
-      "assets/images/placeholder.jpg",
-      fit: BoxFit.cover,
+    return const Center(
+      child: Icon(Icons.add_photo_alternate_outlined, color: ocean, size: 44),
     );
   }
 
@@ -127,25 +119,19 @@ class _AddProductScreenState extends State<AddProductScreen> {
     if (nameController.text.trim().isEmpty ||
         priceController.text.trim().isEmpty ||
         descController.text.trim().isEmpty) {
-      Fluttertoast.showToast(
-        msg: "Please fill all fields",
-      );
+      Fluttertoast.showToast(msg: "Please fill all fields");
       return;
     }
 
     if (imageVm.loading) {
-      Fluttertoast.showToast(
-        msg: "Please wait, image is uploading",
-      );
+      Fluttertoast.showToast(msg: "Please wait, image is uploading");
       return;
     }
 
     final price = double.tryParse(priceController.text.trim());
 
     if (price == null || price < 0) {
-      Fluttertoast.showToast(
-        msg: "Enter a valid product price",
-      );
+      Fluttertoast.showToast(msg: "Enter a valid product price");
       return;
     }
 
@@ -160,10 +146,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
     bool success;
 
     if (isEditing) {
-      success = await vm.updateProduct(
-        widget.productId!,
-        model,
-      );
+      success = await vm.updateProduct(widget.productId!, model);
     } else {
       success = await vm.addProduct(model);
     }
@@ -179,9 +162,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
       Navigator.pop(context);
     } else {
-      Fluttertoast.showToast(
-        msg: vm.error ?? "Something went wrong",
-      );
+      Fluttertoast.showToast(msg: vm.error ?? "Something went wrong");
     }
   }
 
@@ -191,111 +172,86 @@ class _AddProductScreenState extends State<AddProductScreen> {
     final imageVm = context.watch<ImageViewModel>();
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          isEditing ? "Edit Product" : "Add Product",
-        ),
-      ),
+      appBar: AppBar(title: Text(isEditing ? "Edit Product" : "Add Product")),
       body: vm.loading && isEditing && vm.product == null
           ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            GestureDetector(
-              onTap: imageVm.loading ? null : _pickImage,
-              child: Container(
-                height: 150,
-                width: 150,
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey),
-                  borderRadius: BorderRadius.circular(12),
+          : ScreenBody(
+              children: [
+                GestureDetector(
+                  onTap: imageVm.loading ? null : _pickImage,
+                  child: Container(
+                    height: 180,
+                    width: double.infinity,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE3F2ED),
+                      border: Border.all(color: line),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: _buildImagePreview(imageVm),
+                  ),
                 ),
-                child: _buildImagePreview(imageVm),
-              ),
-            ),
 
-            const SizedBox(height: 25),
-
-            TextFormField(
-              controller: nameController,
-              decoration: _inputDecoration(
-                "Enter product name",
-              ),
-            ),
-
-            const SizedBox(height: 15),
-
-            TextFormField(
-              controller: priceController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: _inputDecoration(
-                "Enter product price",
-              ),
-            ),
-
-            const SizedBox(height: 15),
-
-            TextFormField(
-              controller: descController,
-              maxLines: 3,
-              decoration: _inputDecoration(
-                "Enter product description",
-              ),
-            ),
-
-            const SizedBox(height: 25),
-
-            SizedBox(
-              height: 50,
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
-                  foregroundColor: Colors.white,
+                const SizedBox(height: 8),
+                Text(
+                  imageVm.loading
+                      ? 'Uploading photo…'
+                      : 'Tap the photo area to choose an image',
+                  textAlign: TextAlign.center,
+                  style: noteStyle,
                 ),
-                onPressed: vm.loading || imageVm.loading
-                    ? null
-                    : _saveProduct,
-                child: vm.loading
-                    ? const CircularProgressIndicator(
-                  color: Colors.white,
-                )
-                    : Text(
-                  isEditing
-                      ? "Update Product"
-                      : "Add Product",
+                const SizedBox(height: 24),
+                TextFormField(
+                  controller: nameController,
+                  decoration: const InputDecoration(
+                    labelText: 'Product name',
+                    prefixIcon: Icon(Icons.sell_outlined),
+                    alignLabelWithHint: true,
+                  ),
                 ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
-  InputDecoration _inputDecoration(String hint) {
-    return InputDecoration(
-      hintText: hint,
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          width: 1,
-          color: Colors.transparent,
-        ),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          width: 1,
-          color: Colors.blue,
-        ),
-      ),
-      filled: true,
-      fillColor: Colors.grey.shade200,
+                const SizedBox(height: 15),
+
+                TextFormField(
+                  controller: priceController,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: const InputDecoration(
+                    labelText: 'Price (Rs.)',
+                    prefixIcon: Icon(Icons.payments_outlined),
+                    alignLabelWithHint: true,
+                  ),
+                ),
+
+                const SizedBox(height: 15),
+
+                TextFormField(
+                  controller: descController,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    labelText: 'Description',
+                    prefixIcon: Icon(Icons.notes),
+                    alignLabelWithHint: true,
+                  ),
+                ),
+
+                const SizedBox(height: 25),
+
+                SizedBox(
+                  height: 50,
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: vm.loading || imageVm.loading
+                        ? null
+                        : _saveProduct,
+                    child: vm.loading
+                        ? const CircularProgressIndicator(color: Colors.white)
+                        : Text(isEditing ? "Update Product" : "Add Product"),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }

@@ -1,3 +1,4 @@
+import "../widgets/screen_style.dart";
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '/constants/app_images.dart';
@@ -7,7 +8,7 @@ import '/view/registration_screen.dart';
 import '/viewmodel/user_view_model.dart';
 import '../widgets/social_media_screen.dart';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 
@@ -34,135 +35,110 @@ class _LoginScreenState extends State<LoginScreen> {
     final vm = context.watch<UserViewModel>();
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(backgroundColor: Colors.transparent),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 15.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(child: Text("Sign In")),
-            SizedBox(height: 100),
-
-            // Text("Email"),
-            SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: SocialMediaCard(label: "Facebook", image: fbImage),
-                ),
-                Expanded(
-                  child: SocialMediaCard(label: "Google", image: googleImage),
-                ),
-              ],
+      appBar: AppBar(),
+      body: ScreenBody(
+        children: [
+          const Intro(
+            Icons.storefront_outlined,
+            'Welcome back',
+            'Sign in to manage your products.',
+          ),
+          TextFormField(
+            controller: emailController,
+            keyboardType: TextInputType.emailAddress,
+            decoration: const InputDecoration(
+              labelText: 'Email address',
+              hintText: 'you@example.com',
+              prefixIcon: Icon(Icons.mail_outline),
             ),
-            SizedBox(height: 20),
-            TextFormField(
-              controller: emailController,
-              decoration: InputDecoration(
-                hint: Text("abc@gmail.com"),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(width: 1, color: Colors.transparent),
+          ),
+          SizedBox(height: 20),
+          TextFormField(
+            controller: passController,
+            obscureText: visibility,
+            decoration: InputDecoration(
+              suffixIcon: IconButton(
+                onPressed: () {
+                  setState(() {
+                    visibility = !visibility;
+                  });
+                },
+                icon: Icon(
+                  visibility == true ? Icons.visibility_off : Icons.visibility,
                 ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(width: 1, color: Colors.blue),
-                ),
-                filled: true,
-                fillColor: Colors.grey.shade200,
               ),
+              labelText: 'Password',
+              prefixIcon: const Icon(Icons.lock_outline),
             ),
-            SizedBox(height: 20),
-            TextFormField(
-              controller: passController,
-              obscureText: visibility,
-              decoration: InputDecoration(
-                suffixIcon: IconButton(
-                  onPressed: () {
-                    setState(() {
-                      visibility = !visibility;
-                    });
-                  },
-                  icon: Icon(
-                    visibility == true
-                        ? Icons.visibility_off
-                        : Icons.visibility,
-                  ),
-                ),
-                hint: Text("*******"),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(width: 1, color: Colors.transparent),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(width: 1, color: Colors.blue),
-                ),
-                filled: true,
-                fillColor: Colors.grey.shade200,
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => ForgetPasswordScreen(),
-                  ),
-                );
-              },
-              child: Text("Forget password"),
-            ),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => ForgetPasswordScreen()),
+              );
+            },
+            child: Text("Forgot password?"),
+          ),
 
-            vm.loading == true
-                ? CircularProgressIndicator()
-                : SizedBox(
-                    height: 50,
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue,
-                        foregroundColor: Colors.white,
-                      ),
-                      onPressed: () async {
-                        final success = await vm.login(
-                          emailController.text,
-                          passController.text,
+          const SizedBox(height: 16),
+          vm.loading == true
+              ? const Center(child: CircularProgressIndicator())
+              : SizedBox(
+                  height: 56,
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      final success = await vm.login(
+                        emailController.text,
+                        passController.text,
+                      );
+                      if (success) {
+                        //navigate to dashboard
+                        setData(vm.userId ?? '');
+                        Fluttertoast.showToast(msg: "login success");
+
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => DashboardScreen(),
+                          ),
                         );
-                        if (success) {
-                          //navigate to dashboard
-                          setData(vm.userId ?? '');
-                          Fluttertoast.showToast(msg: "login success");
-
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => DashboardScreen(),
-                            ),
-                          );
-                        } else {
-                          Fluttertoast.showToast(msg: vm.error.toString());
-                        }
-                      },
-                      child: Text("Sign In"),
-                    ),
+                      } else {
+                        Fluttertoast.showToast(msg: vm.error.toString());
+                      }
+                    },
+                    child: Text("Sign In"),
                   ),
+                ),
 
-            TextButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => RegistrationScreen(name: "sandis"),
-                  ),
-                );
-              },
-              child: Text("Don't have an account? Sign UP"),
-            ),
-          ],
-        ),
+          TextButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => RegistrationScreen(name: "sandis"),
+                ),
+              );
+            },
+            child: Text("Don't have an account? Sign UP"),
+          ),
+          const SizedBox(height: 20),
+          const Text(
+            'Social sign-in unavailable',
+            textAlign: TextAlign.center,
+            style: noteStyle,
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 10,
+            children: [
+              SocialMediaCard(label: "Facebook", image: fbImage),
+              SocialMediaCard(label: "Google", image: googleImage),
+            ],
+          ),
+        ],
       ),
     );
   }

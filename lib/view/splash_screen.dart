@@ -1,5 +1,6 @@
+import "../widgets/screen_style.dart";
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -27,38 +28,41 @@ class _SplashScreenState extends State<SplashScreen> {
     final String? uid = prefs.getString('userId');
 
     await Future.delayed(Duration(seconds: 3), () {
-      if(uid == null){
+      if (uid == null) {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => LoginScreen()),
         );
-      }else{
+      } else {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => DashboardScreen()),
         );
       }
-
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SizedBox(
-        width: double.infinity,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Image.asset(
-              "assets/images/icons8-facebook-48.png",
-              height: 80,
-              width: 80,
+      backgroundColor: ink,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                const Icon(Icons.storefront_outlined, size: 72, color: mint),
+                const SizedBox(height: 16),
+                Text(
+                  'Product Manager',
+                  style: titleStyle.copyWith(color: Colors.white),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 40),
+                SpinKitWanderingCubes(color: mint, size: 32),
+              ],
             ),
-            SizedBox(height: 100),
-            SpinKitWanderingCubes(color: Colors.blue, size: 50.0),
-          ],
+          ),
         ),
       ),
     );
